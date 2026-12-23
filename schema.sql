@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS plankdb;
+USE plankdb;
+CREATE TABLE IF NOT EXISTS attempts (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  client_id CHAR(36) NOT NULL,
+  hold_seconds SMALLINT NOT NULL,
+  form_breaks TINYINT NOT NULL,
+  ended_reason VARCHAR(20) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (client_id)
+);
