@@ -1,878 +1,251 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plank Test — AI Core Strength Check</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-navy: #0a1128;
-      --panel-navy: #101935;
-      --border-navy: #1f2d56;
-      --accent-green: #22e58b;
-      --accent-orange: #ff7f2a;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-    }
-
-    body {
-      background-color: var(--bg-navy);
-      color: var(--text-main);
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
-    }
-
-    .card-dark {
-      background-color: var(--panel-navy);
-      border: 1px solid var(--border-navy);
-      border-radius: 14px;
-    }
-
-    .btn-green {
-      background-color: var(--accent-green);
-      color: #06121e;
-      font-weight: 700;
-      transition: background-color 0.2s ease, transform 0.1s ease;
-    }
-
-    .btn-green:hover:not(:disabled) {
-      background-color: #18c776;
-    }
-
-    .btn-green:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    .btn-green:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .video-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #060b1a;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border-navy);
-    }
-
-    .video-stage video,
-    .video-stage canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .rest-box {
-      border: 1px solid var(--accent-orange);
-      background: rgba(255, 127, 42, 0.08);
-      border-radius: 12px;
-    }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plank Test</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1128;color:#f1f5f9;font:16px system-ui,sans-serif;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+main{max-width:900px;margin:auto;display:grid;gap:12px}
+h1{margin:0;font-size:1.6rem}
+.card{background:#101935;border:1px solid #1f2d56;border-radius:12px;padding:12px}
+#stage{position:relative;width:100%;max-height:70vh;aspect-ratio:4/3;margin:auto;background:#000;border:4px solid #1f2d56;border-radius:12px;overflow:hidden}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#stage.mirror video,#stage.mirror canvas{transform:scaleX(-1)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.stats b{display:block;font-size:2rem;font-variant-numeric:tabular-nums}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{min-height:48px;border:0;border-radius:10px;font:600 1rem system-ui;background:#1f2d56;color:#fff}
+button.go{background:#22e58b;color:#06121e}
+button:disabled{opacity:.4}
+#msg{font-weight:700;font-size:1.15rem;text-align:center}
+table{width:100%;text-align:left;font-size:.9rem}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+<main>
+  <h1>Plank Test</h1>
+  <div id="stage"><video id="video" autoplay playsinline muted></video><canvas id="overlay" width="640" height="480"></canvas></div>
+  <div id="msg" class="card" aria-live="polite">Place the phone on the floor, side-on, head to heels in view.</div>
+  <div class="card stats">
+    <div>Hold<b id="time">0.0</b></div>
+    <div>Breaks<b id="breaks">0/2</b></div>
+    <div>Best<b id="best">0</b></div>
+  </div>
+  <div class="buttons">
+    <button id="start" class="go">Start test</button>
+    <button id="stop" disabled>Stop &amp; save</button>
+    <button id="flip">Camera: back</button>
+    <button id="voice">Voice: on</button>
+    <button id="demo">Demo mode</button>
+    <button id="clear">Clear history</button>
+  </div>
+  <div class="card">
+    <div>🟢 Correct · 🟠 Fix your form · 🔴 Not in plank position</div>
+    <div id="metrics">Body angle: – · Arm tilt: –</div>
+    <div id="rest"></div>
+  </div>
+  <div class="card"><canvas id="chart"></canvas><table><tbody id="rows"></tbody></table></div>
+</main>
+<script type="module">
+import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18";
 
-  <!-- Navigation Bar -->
-  <nav class="sticky top-0 z-30 border-b border-[#1f2d56] bg-[#101935]/95 backdrop-blur px-4 sm:px-6 py-3">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-      <button id="brandBtn" class="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white">
-        <span class="inline-block w-3 h-3 rounded-full bg-[#22e58b] shadow-[0_0_10px_#22e58b]"></span>
-        Plank Test
-      </button>
+const $ = id => document.getElementById(id);
+const video = $("video"), canvas = $("overlay"), ctx = canvas.getContext("2d");
+const COLORS = { good: "#22e58b", fix: "#ff7f2a", out: "#ef4444" };
+let model, stream, raf, restId, lock, chart, test, smooth, side;
+let facing = "environment", voice = true, demo = false, last = 0, clock = 0, said = "", saidAt = 0;
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="tabTest" class="px-4 py-2 rounded-lg text-sm font-semibold bg-[#1f2d56] text-[#22e58b] transition">
-          Test
-        </button>
-        <button id="tabProgress" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-[#1f2d56]/60 hover:text-white transition">
-          Progress
-        </button>
-      </div>
-    </div>
-  </nav>
+// ---- storage: database first, this browser as backup ----
+const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let client = read("plank_client");
+if (!client) write("plank_client", client = crypto.randomUUID());
+const local = () => JSON.parse(read("plank_attempts") || "[]");
+async function api(method = "GET", body) {
+  const r = await fetch("/api/attempts", { method, headers: { "X-Client-Id": client, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  if (!r.ok) throw new Error("database");
+  return r.json();
+}
+async function history() {
+  let rows, note = "";
+  try { rows = await api(); } catch { rows = local(); note = "Database not connected. Showing this device only."; }
+  rows = rows.slice(-20);
+  $("best").textContent = Math.max(0, ...rows.map(r => r.hold_seconds));
+  const dates = rows.map(r => new Date(r.created_at).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }));
+  $("rows").innerHTML = `<tr><td colspan="3">${note}</td></tr>` + rows.map((r, i) => `<tr><td>${dates[i]}</td><td>${Number(r.hold_seconds)} s</td><td>${Number(r.form_breaks)} breaks</td></tr>`).reverse().join("");
+  if (window.Chart) {
+    chart?.destroy();
+    chart = new Chart($("chart"), { type: "line", data: { labels: dates, datasets: [{ label: "Hold time (s)", data: rows.map(r => r.hold_seconds), borderColor: COLORS.good }] }, options: { scales: { y: { beginAtZero: true } } } });
+  }
+}
 
-  <!-- Main Content -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+// ---- feedback ----
+function say(text) {
+  if (!voice || !window.speechSynthesis || (text === said && Date.now() - saidAt < 5000)) return;
+  said = text; saidAt = Date.now();
+  speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+function show(text, color) {
+  $("msg").textContent = text;
+  $("msg").style.color = $("stage").style.borderColor = color;
+}
 
-    <!-- TEST VIEW -->
-    <section id="viewTest" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+// ---- pose ----
+function pick(lm) {
+  const sides = [[11, 13, 23, 27, 15], [12, 14, 24, 28, 16]];
+  const score = s => s.slice(0, 4).reduce((t, i) => t + lm[i].visibility, 0);
+  // keep the same side unless the other is clearly better
+  if (side === undefined || score(sides[1 - side]) > score(sides[side]) + 0.4) { side = score(sides[0]) >= score(sides[1]) ? 0 : 1; smooth = null; }
+  const ids = sides[side];
+  const raw = ids.map(i => ({ x: lm[i].x * canvas.width, y: lm[i].y * canvas.height, v: lm[i].visibility }));
+  smooth = smooth ? raw.map((p, i) => ({ x: smooth[i].x + 0.4 * (p.x - smooth[i].x), y: smooth[i].y + 0.4 * (p.y - smooth[i].y), v: p.v })) : raw;
+  return smooth;
+}
+function check([s, e, h, a]) {
+  const u = [s.x - h.x, s.y - h.y], v = [a.x - h.x, a.y - h.y];
+  const deg = r => r * 180 / Math.PI;
+  const angle = deg(Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1)))));
+  const level = deg(Math.atan2(Math.abs(a.y - s.y), Math.abs(a.x - s.x)));
+  const arm = deg(Math.atan2(Math.abs(e.x - s.x), e.y - s.y));
+  const t = (h.x - s.x) / ((a.x - s.x) || 1);
+  const sag = (h.y - (s.y + t * (a.y - s.y))) / (Math.hypot(a.x - s.x, a.y - s.y) || 1);
+  $("metrics").textContent = `Body angle: ${Math.round(angle)}° · Arm tilt: ${Math.round(arm)}°`;
+  if (level > 30 || angle < 130 || e.y < s.y) return { kind: "out", text: "Get into plank position" };
+  if (sag > 0.06) return { kind: "fix", text: "Lift your hips" };
+  if (sag < -0.06) return { kind: "fix", text: "Lower your hips" };
+  if (angle < 165) return { kind: "fix", text: "Straighten your body" };
+  if (arm > 15) return { kind: "fix", text: "Elbows under shoulders" };
+  return { kind: "good", text: "Good form" };
+}
+function draw(p, color) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!p) return;
+  const [s, e, h, a, w] = p, size = canvas.width / 70;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = size / 2;
+  for (const [m, n] of [[s, h], [h, a], [s, e], [e, w]]) { ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(n.x, n.y); ctx.stroke(); }
+  for (const q of p) { ctx.beginPath(); ctx.arc(q.x, q.y, size, 0, 7); ctx.fill(); }
+}
+function demoPoints(t) {
+  const hip = t < 2 ? 0.3 : (t > 6 && t < 8) || (t > 11 && t < 13) ? 0.62 : 0.52;
+  return [[.28, .52], [.28, .71], [.54, hip], [.8, .52], [.17, .71]].map(([x, y]) => ({ x: x * canvas.width, y: y * canvas.height, v: 1 }));
+}
 
-      <!-- Left Column: Camera Stage + Controls -->
-      <div class="lg:col-span-8 flex flex-col gap-4">
-        <div class="video-stage shadow-2xl">
-          <video id="webcam" autoplay playsinline muted></video>
-          <canvas id="overlay"></canvas>
-
-          <!-- Empty State Overlay -->
-          <div id="stagePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-[#060b1a]/85">
-            <div class="w-14 h-14 rounded-full border-2 border-[#22e58b]/40 bg-[#22e58b]/10 flex items-center justify-center mb-4">
-              <svg class="w-7 h-7 text-[#22e58b]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h2 class="text-lg font-bold text-white mb-1">Side-On Camera Ready</h2>
-            <p class="text-sm text-slate-400 max-w-md">
-              Position your webcam side-on so your full body from head to heels is visible, or try <strong class="text-slate-200">Demo Mode</strong> to preview the AI skeleton and form checks.
-            </p>
-          </div>
-        </div>
-
-        <!-- Timer & Controls Bar -->
-        <div class="card-dark p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-6 sm:gap-8 flex-wrap">
-            <div>
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Hold Time</div>
-              <div id="timer" class="text-3xl sm:text-4xl font-extrabold text-white tabular-nums leading-none">0.0s</div>
-            </div>
-            <div>
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Status</div>
-              <span id="statusBadge" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-slate-700 text-slate-200">
-                Idle
-              </span>
-            </div>
-            <div>
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Form Breaks</div>
-              <div id="breaksCount" class="text-2xl font-extrabold text-white tabular-nums leading-none">0 / 2</div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-            <button id="startBtn" class="btn-green px-5 py-2.5 rounded-lg text-sm flex-1 sm:flex-initial">
-              Start Camera &amp; Test
-            </button>
-            <button id="demoBtn" class="px-4 py-2.5 rounded-lg text-sm font-semibold border border-[#ff7f2a]/60 text-[#ff7f2a] hover:bg-[#ff7f2a]/10 transition">
-              Demo Mode
-            </button>
-            <button id="stopBtn" disabled class="px-4 py-2.5 rounded-lg text-sm font-semibold border border-slate-500 text-slate-200 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition">
-              Stop &amp; Save
-            </button>
-          </div>
-        </div>
-
-        <!-- Live Feedback Banner -->
-        <div id="feedbackBox" class="rounded-xl border border-[#1f2d56] bg-[#101935] px-4 py-3 text-sm font-medium text-slate-300">
-          Position yourself side-on to the camera, visible from head to heels.
-        </div>
-
-        <!-- 3-Minute Seated Rest Timer -->
-        <div id="restPanel" class="rest-box p-4 sm:p-5 hidden">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-widest text-[#ff7f2a]">3-Minute Seated Rest</div>
-              <div class="text-sm text-slate-300 mt-0.5">Sit down, breathe steadily, and recover before your next attempt.</div>
-            </div>
-            <div id="restTimer" class="text-3xl sm:text-4xl font-extrabold text-[#ff7f2a] tabular-nums">03:00</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Instruction Card & Live Metrics -->
-      <aside class="lg:col-span-4 card-dark p-6 flex flex-col gap-5">
-        <div>
-          <div class="text-xs font-bold uppercase tracking-[0.14em] text-[#22e58b] mb-2">
-            — 04 · Core Strength
-          </div>
-          <h1 class="text-3xl font-extrabold text-white tracking-tight">Plank</h1>
-        </div>
-
-        <div>
-          <h2 class="text-xs font-bold uppercase tracking-[0.1em] text-[#22e58b] mb-1.5">How It Is Done</h2>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            Forearm plank, body straight from head to heels. The timer starts after 1 second of good form. One warning is given at the first continuous 1-second form break; the test ends at the second break or at 4 minutes.
-          </p>
-        </div>
-
-        <div>
-          <h2 class="text-xs font-bold uppercase tracking-[0.1em] text-[#22e58b] mb-1.5">Result</h2>
-          <p class="text-sm text-slate-300">Hold time in seconds (max 240).</p>
-        </div>
-
-        <div>
-          <h2 class="text-xs font-bold uppercase tracking-[0.1em] text-[#22e58b] mb-2">Form Checks By The AI</h2>
-          <ul class="space-y-2 text-sm text-slate-200">
-            <li class="flex items-start gap-2.5">
-              <span class="text-[#22e58b] font-bold">✦</span>
-              <span>Straight body line (&ge; 165&deg;)</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-[#22e58b] font-bold">✦</span>
-              <span>Hips level (not sagging or raised)</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="text-[#22e58b] font-bold">✦</span>
-              <span>Elbows under shoulders (&le; 15&deg; off vertical)</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="flex items-center gap-2 text-sm font-semibold text-[#ff7f2a]">
-          <span>⏱</span>
-          <span>3-minute seated rest</span>
-        </div>
-
-        <!-- Live Form Metrics -->
-        <div class="border-t border-[#1f2d56] pt-4 space-y-2.5 text-sm">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Live Metrics</div>
-          <div class="flex items-center justify-between">
-            <span class="text-slate-400">Body angle</span>
-            <span id="metricBodyAngle" class="font-bold text-white tabular-nums">—</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-slate-400">Elbow offset</span>
-            <span id="metricElbowAngle" class="font-bold text-white tabular-nums">—</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-slate-400">Hip alignment</span>
-            <span id="metricHipStatus" class="font-bold text-white capitalize">—</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-slate-400">Active side</span>
-            <span id="metricSide" class="font-bold text-slate-200 capitalize">—</span>
-          </div>
-        </div>
-      </aside>
-    </section>
-
-    <!-- PROGRESS VIEW -->
-    <section id="viewProgress" class="hidden space-y-6">
-      <div class="card-dark p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-[0.14em] text-[#22e58b] mb-1">— Progress</div>
-            <h2 class="text-2xl font-extrabold text-white">Last 20 Attempts</h2>
-          </div>
-          <button id="clearHistoryBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-600 text-slate-300 hover:bg-slate-800 transition">
-            Clear History
-          </button>
-        </div>
-        <div class="relative w-full h-64 sm:h-80">
-          <canvas id="progressChart"></canvas>
-        </div>
-      </div>
-
-      <div class="card-dark p-5 sm:p-6">
-        <h3 class="text-lg font-bold text-white mb-4">Attempt Log</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm border-collapse">
-            <thead>
-              <tr class="border-b border-[#1f2d56] text-slate-400 text-xs uppercase tracking-wider">
-                <th class="py-3 pr-4">Date</th>
-                <th class="py-3 px-4">Hold Time (s)</th>
-                <th class="py-3 px-4">Form Breaks</th>
-                <th class="py-3 pl-4">Ended Reason</th>
-              </tr>
-            </thead>
-            <tbody id="attemptRows" class="divide-y divide-[#1f2d56]/60 text-slate-200"></tbody>
-          </table>
-        </div>
-        <p id="emptyHistoryMsg" class="text-sm text-slate-400 mt-4 hidden">
-          No attempts saved yet. Complete or stop a plank test to see your progress here.
-        </p>
-      </div>
-    </section>
-
-  </main>
-
-  <script type="module">
-    import {
-      FilesetResolver,
-      PoseLandmarker,
-    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18";
-
-    // Constants matching the exact test rules
-    const MAX_HOLD_SECONDS = 240;
-    const GOOD_FORM_START_SECONDS = 1;
-    const BREAK_THRESHOLD_SECONDS = 1;
-    const MIN_VISIBILITY = 0.5;
-    const MIN_BODY_ANGLE_DEG = 165;
-    const MAX_ELBOW_VERTICAL_OFFSET_DEG = 15;
-    const HIP_DEVIATION_RATIO = 0.08;
-    const STORAGE_KEY = "plank_test_attempts_v1";
-
-    // DOM Elements
-    const tabTest = document.getElementById("tabTest");
-    const tabProgress = document.getElementById("tabProgress");
-    const brandBtn = document.getElementById("brandBtn");
-    const viewTest = document.getElementById("viewTest");
-    const viewProgress = document.getElementById("viewProgress");
-
-    const video = document.getElementById("webcam");
-    const canvas = document.getElementById("overlay");
-    const ctx = canvas.getContext("2d");
-    const stagePlaceholder = document.getElementById("stagePlaceholder");
-
-    const timerEl = document.getElementById("timer");
-    const statusBadge = document.getElementById("statusBadge");
-    const breaksCountEl = document.getElementById("breaksCount");
-    const feedbackBox = document.getElementById("feedbackBox");
-    const startBtn = document.getElementById("startBtn");
-    const demoBtn = document.getElementById("demoBtn");
-    const stopBtn = document.getElementById("stopBtn");
-    const restPanel = document.getElementById("restPanel");
-    const restTimerEl = document.getElementById("restTimer");
-
-    const metricBodyAngle = document.getElementById("metricBodyAngle");
-    const metricElbowAngle = document.getElementById("metricElbowAngle");
-    const metricHipStatus = document.getElementById("metricHipStatus");
-    const metricSide = document.getElementById("metricSide");
-
-    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-    const attemptRowsEl = document.getElementById("attemptRows");
-    const emptyHistoryMsg = document.getElementById("emptyHistoryMsg");
-
-    // App State
-    let poseLandmarker = null;
-    let stream = null;
-    let rafId = null;
-    let lastFrameTime = 0;
-    let restInterval = null;
-    let active = false;
-    let isDemoMode = false;
-    let demoElapsed = 0;
-    let chartInstance = null;
-
-    const state = {
-      status: "waiting", // waiting | running | paused | finished
-      holdTime: 0,
-      goodStreak: 0,
-      badStreak: 0,
-      breaks: 0,
-      warningActive: false,
-      endedReason: null,
-    };
-
-    // --- Tab Navigation ---
-    function switchTab(tab) {
-      if (tab === "test") {
-        viewTest.classList.remove("hidden");
-        viewProgress.classList.add("hidden");
-        tabTest.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-[#1f2d56] text-[#22e58b] transition";
-        tabProgress.className = "px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-[#1f2d56]/60 hover:text-white transition";
-      } else {
-        viewTest.classList.add("hidden");
-        viewProgress.classList.remove("hidden");
-        tabProgress.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-[#1f2d56] text-[#22e58b] transition";
-        tabTest.className = "px-4 py-2 rounded-lg text-sm font-semibold text-slate-300 hover:bg-[#1f2d56]/60 hover:text-white transition";
-        renderProgressView();
+// ---- test rules ----
+function step(result, dt) {
+  const ok = result.kind === "good";
+  test.good = ok ? test.good + dt : 0;
+  test.bad = ok ? 0 : test.bad + dt;
+  if (!test.started) { test.started = test.good >= 1; if (test.started) say("Timer started"); return; }
+  test.hold = Math.min(240, test.hold + dt);
+  if (test.good >= 1) test.inBreak = false;
+  if (!test.inBreak && test.bad >= 1) {
+    test.inBreak = true; test.breaks++;
+    navigator.vibrate?.(300);
+    if (test.breaks === 1) say("Warning. " + result.text);
+  }
+  if (test.breaks >= 2) finish("second_break");
+  else if (test.hold >= 240) finish("max_time");
+}
+function loop(now) {
+  const dt = last ? Math.min(0.2, (now - last) / 1000) : 0;
+  last = now;
+  if (demo || video.readyState >= 2) {
+    let p = null;
+    if (demo) p = demoPoints(clock += dt);
+    else {
+      if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight; smooth = null;
+        $("stage").style.aspectRatio = `${canvas.width}/${canvas.height}`;
       }
+      const lm = model.detectForVideo(video, now).landmarks[0];
+      if (lm) p = pick(lm);
     }
-
-    tabTest.addEventListener("click", () => switchTab("test"));
-    brandBtn.addEventListener("click", () => switchTab("test"));
-    tabProgress.addEventListener("click", () => switchTab("progress"));
-
-    // --- Form-Check Math ---
-    function calculateAngle(a, b, c) {
-      const ba = [a.x - b.x, a.y - b.y];
-      const bc = [c.x - b.x, c.y - b.y];
-      const magBa = Math.hypot(ba[0], ba[1]);
-      const magBc = Math.hypot(bc[0], bc[1]);
-      if (magBa === 0 || magBc === 0) return 0;
-      const cos = Math.max(-1, Math.min(1, (ba[0] * bc[0] + ba[1] * bc[1]) / (magBa * magBc)));
-      return (Math.acos(cos) * 180) / Math.PI;
+    if (!p || p.slice(0, 4).some(q => q.v < 0.5)) {
+      draw(p, COLORS.out); show("Show your whole side, head to heels", COLORS.out);
+      test.good = test.bad = 0; // timer pauses
+    } else {
+      const result = check(p);
+      draw(p, COLORS[result.kind]); show(result.text, COLORS[result.kind]);
+      if (result.kind !== "good") say(result.text);
+      step(result, dt);
     }
+    $("time").textContent = test.hold.toFixed(1);
+    $("breaks").textContent = `${test.breaks}/2`;
+  }
+  if (!test.done) raf = requestAnimationFrame(loop);
+}
 
-    function elbowVerticalAngle(shoulder, elbow) {
-      const dx = Math.abs(elbow.x - shoulder.x);
-      const dy = Math.abs(elbow.y - shoulder.y);
-      if (dx === 0 && dy === 0) return 0;
-      return (Math.atan2(dx, dy) * 180) / Math.PI;
-    }
-
-    function evaluatePlankForm(shoulder, hip, ankle, elbow) {
-      const pts = [shoulder, hip, ankle, elbow];
-      const visible = pts.every((p) => p && (p.visibility ?? 0) >= MIN_VISIBILITY);
-      if (!visible) {
-        return {
-          visible: false,
-          isGood: false,
-          bodyAngle: 0,
-          elbowAngle: 0,
-          hipStatus: "unknown",
-          issues: ["Body not clearly visible. Keep head to heels in frame."],
-        };
+// ---- camera and controls ----
+async function openCamera() {
+  stream?.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+  video.srcObject = stream;
+  $("stage").classList.toggle("mirror", facing === "user");
+  await video.play();
+}
+async function start(isDemo) {
+  demo = isDemo;
+  $("start").disabled = $("demo").disabled = true;
+  try {
+    if (!demo) {
+      show("Loading camera…", "#fff");
+      if (!model) {
+        const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm");
+        model = await PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task" }, runningMode: "VIDEO", numPoses: 1 });
       }
-
-      const bodyAngle = calculateAngle(shoulder, hip, ankle);
-      const bodyStraight = bodyAngle >= MIN_BODY_ANGLE_DEG;
-
-      const dx = ankle.x - shoulder.x;
-      const lineY =
-        Math.abs(dx) < 1e-6
-          ? (shoulder.y + ankle.y) / 2
-          : shoulder.y + ((hip.x - shoulder.x) / dx) * (ankle.y - shoulder.y);
-
-      const hipDelta = hip.y - lineY;
-      let hipStatus = "level";
-      if (hipDelta > HIP_DEVIATION_RATIO) hipStatus = "sagging";
-      else if (hipDelta < -HIP_DEVIATION_RATIO) hipStatus = "raised";
-
-      const elbowAngle = elbowVerticalAngle(shoulder, elbow);
-      const elbowsUnder = elbowAngle <= MAX_ELBOW_VERTICAL_OFFSET_DEG;
-
-      const issues = [];
-      if (!bodyStraight) issues.push(`Straighten body line (${Math.round(bodyAngle)}° < 165°).`);
-      if (hipStatus === "sagging") issues.push("Hips sagging — engage core and lift.");
-      if (hipStatus === "raised") issues.push("Hips too high — lower to a flat line.");
-      if (!elbowsUnder) issues.push(`Elbows under shoulders (${Math.round(elbowAngle)}° off vertical).`);
-
-      return {
-        visible: true,
-        isGood: bodyStraight && hipStatus === "level" && elbowsUnder,
-        bodyAngle: Math.round(bodyAngle * 10) / 10,
-        elbowAngle: Math.round(elbowAngle * 10) / 10,
-        hipStatus,
-        issues,
-      };
-    }
-
-    function pickSideLandmarks(landmarks) {
-      const left = [landmarks[11], landmarks[23], landmarks[27], landmarks[13], landmarks[15]];
-      const right = [landmarks[12], landmarks[24], landmarks[28], landmarks[14], landmarks[16]];
-      const leftScore = left.reduce((s, p) => s + (p?.visibility ?? 0), 0);
-      const rightScore = right.reduce((s, p) => s + (p?.visibility ?? 0), 0);
-      const isLeft = leftScore >= rightScore;
-      const [shoulder, hip, ankle, elbow, wrist] = isLeft ? left : right;
-      return { shoulder, hip, ankle, elbow, wrist, side: isLeft ? "left" : "right" };
-    }
-
-    // --- Canvas Skeleton Drawing ---
-    function drawSkeleton(pts, isGood) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Subtle grid background in Demo mode
-      if (isDemoMode) {
-        ctx.fillStyle = "#070e22";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = "rgba(31, 45, 86, 0.45)";
-        ctx.lineWidth = 1;
-        for (let x = 0; x < canvas.width; x += 48) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, canvas.height);
-          ctx.stroke();
-        }
-        for (let y = 0; y < canvas.height; y += 48) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(canvas.width, y);
-          ctx.stroke();
-        }
-        // Floor mat line
-        ctx.strokeStyle = "#1f2d56";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(canvas.width * 0.1, canvas.height * 0.72);
-        ctx.lineTo(canvas.width * 0.9, canvas.height * 0.72);
-        ctx.stroke();
-      }
-
-      const { shoulder, hip, ankle, elbow, wrist } = pts;
-      const toPx = (p) => [p.x * canvas.width, p.y * canvas.height];
-
-      const segments = [
-        [shoulder, hip],
-        [hip, ankle],
-        [shoulder, elbow],
-        [elbow, wrist],
-      ];
-
-      ctx.lineWidth = 5;
-      ctx.lineCap = "round";
-      ctx.strokeStyle = isGood ? "#22e58b" : "#ffffff";
-
-      for (const [a, b] of segments) {
-        if (!a || !b) continue;
-        const [ax, ay] = toPx(a);
-        const [bx, by] = toPx(b);
-        ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(bx, by);
-        ctx.stroke();
-      }
-
-      for (const p of [shoulder, hip, ankle, elbow, wrist]) {
-        if (!p) continue;
-        const [x, y] = toPx(p);
-        ctx.beginPath();
-        ctx.arc(x, y, 8, 0, Math.PI * 2);
-        ctx.fillStyle = "#ff7f2a";
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = "#ffffff";
-        ctx.stroke();
-      }
-    }
-
-    // --- State Machine ---
-    function resetState() {
-      state.status = "waiting";
-      state.holdTime = 0;
-      state.goodStreak = 0;
-      state.badStreak = 0;
-      state.breaks = 0;
-      state.warningActive = false;
-      state.endedReason = null;
-      demoElapsed = 0;
-      if (restInterval) clearInterval(restInterval);
-      restPanel.classList.add("hidden");
-    }
-
-    function stepState(evaluation, dt) {
-      if (state.status === "finished" || dt <= 0) return;
-
-      if (!evaluation.visible) {
-        if (state.status === "running") state.status = "paused";
-        state.goodStreak = 0;
-        state.badStreak = 0;
-        return;
-      }
-
-      if (state.status === "waiting") {
-        if (evaluation.isGood) {
-          state.goodStreak += dt;
-          if (state.goodStreak >= GOOD_FORM_START_SECONDS) {
-            state.status = "running";
-            state.badStreak = 0;
-          }
-        } else {
-          state.goodStreak = 0;
-        }
-        return;
-      }
-
-      if (state.status === "paused") {
-        state.status = "running";
-      }
-
-      state.holdTime = Math.min(MAX_HOLD_SECONDS, state.holdTime + dt);
-      if (state.holdTime >= MAX_HOLD_SECONDS) {
-        finishTest("max_time");
-        return;
-      }
-
-      if (evaluation.isGood) {
-        state.badStreak = 0;
-      } else {
-        state.badStreak += dt;
-        if (state.badStreak >= BREAK_THRESHOLD_SECONDS) {
-          state.breaks += 1;
-          state.badStreak = 0;
-          if (state.breaks === 1) {
-            state.warningActive = true;
-          } else if (state.breaks >= 2) {
-            finishTest("second_break");
-          }
-        }
-      }
-    }
-
-    function updateUI(evaluation, side = "—") {
-      timerEl.textContent = `${state.holdTime.toFixed(1)}s`;
-      breaksCountEl.textContent = `${state.breaks} / 2`;
-      metricBodyAngle.textContent = evaluation.visible ? `${evaluation.bodyAngle}°` : "—";
-      metricElbowAngle.textContent = evaluation.visible ? `${evaluation.elbowAngle}°` : "—";
-      metricHipStatus.textContent = evaluation.visible ? evaluation.hipStatus : "—";
-      metricSide.textContent = side;
-
-      if (state.status === "waiting") {
-        statusBadge.className = "inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-sky-400 text-[#06121e]";
-        statusBadge.textContent = "Get Set";
-      } else if (state.status === "running") {
-        if (evaluation.isGood) {
-          statusBadge.className = "inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-[#22e58b] text-[#06121e]";
-          statusBadge.textContent = "Good Form";
-        } else {
-          statusBadge.className = "inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-[#ff7f2a] text-[#06121e]";
-          statusBadge.textContent = "Check Form";
-        }
-      } else if (state.status === "paused") {
-        statusBadge.className = "inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-slate-600 text-white";
-        statusBadge.textContent = "Paused";
-      } else if (state.status === "finished") {
-        statusBadge.className = "inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-rose-500 text-white";
-        statusBadge.textContent = "Finished";
-      }
-
-      if (state.status === "finished") {
-        feedbackBox.className = "rounded-xl border border-[#22e58b]/40 bg-[#22e58b]/10 px-4 py-3 text-sm font-medium text-[#22e58b]";
-        feedbackBox.textContent =
-          state.endedReason === "max_time"
-            ? "Completed! You reached the 240-second maximum hold. Attempt saved to Progress."
-            : "Test ended and saved to Progress. Begin your 3-minute seated rest.";
-      } else if (state.warningActive && !evaluation.isGood && evaluation.visible) {
-        feedbackBox.className = "rounded-xl border border-[#ff7f2a]/60 bg-[#ff7f2a]/15 px-4 py-3 text-sm font-semibold text-[#ffb37c]";
-        feedbackBox.textContent = `WARNING (Break 1/2): ${evaluation.issues.join(" ")}`;
-      } else if (evaluation.isGood) {
-        feedbackBox.className = "rounded-xl border border-[#22e58b]/50 bg-[#22e58b]/10 px-4 py-3 text-sm font-semibold text-[#22e58b]";
-        feedbackBox.textContent =
-          state.status === "waiting"
-            ? "Good form detected — hold steady for 1 second to start timer..."
-            : "Great form! Keep holding.";
-      } else {
-        feedbackBox.className = "rounded-xl border border-[#1f2d56] bg-[#101935] px-4 py-3 text-sm font-medium text-slate-300";
-        feedbackBox.textContent = evaluation.issues.join(" ");
-      }
-    }
-
-    // --- Rest Timer ---
-    function startRestTimer() {
-      let remaining = 180;
-      restPanel.classList.remove("hidden");
-      const render = () => {
-        const m = String(Math.floor(remaining / 60)).padStart(2, "0");
-        const s = String(remaining % 60).padStart(2, "0");
-        restTimerEl.textContent = `${m}:${s}`;
-      };
-      render();
-      restInterval = setInterval(() => {
-        remaining -= 1;
-        if (remaining <= 0) {
-          clearInterval(restInterval);
-          restTimerEl.textContent = "00:00";
-          return;
-        }
-        render();
-      }, 1000);
-    }
-
-    // --- LocalStorage Persistence & Progress Chart ---
-    function loadAttempts() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function saveAttempt(holdSeconds, formBreaks, endedReason) {
-      const attempts = loadAttempts();
-      const now = new Date();
-      const label = now.toISOString().slice(0, 16).replace("T", " ");
-      attempts.push({
-        created_at: label,
-        hold_seconds: Math.round(holdSeconds),
-        form_breaks: formBreaks,
-        ended_reason: endedReason,
-      });
-      // Keep recent 50, display last 20
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(attempts.slice(-50)));
-    }
-
-    function renderProgressView() {
-      const rows = loadAttempts().slice(-20);
-      if (rows.length === 0) {
-        emptyHistoryMsg.classList.remove("hidden");
-        attemptRowsEl.innerHTML = "";
-      } else {
-        emptyHistoryMsg.classList.add("hidden");
-        attemptRowsEl.innerHTML = rows
-          .slice()
-          .reverse()
-          .map(
-            (r) => `
-            <tr>
-              <td class="py-3 pr-4 text-slate-300">${r.created_at}</td>
-              <td class="py-3 px-4 font-bold text-[#22e58b] tabular-nums">${r.hold_seconds}</td>
-              <td class="py-3 px-4 tabular-nums">${r.form_breaks}</td>
-              <td class="py-3 pl-4 text-slate-400 capitalize">${r.ended_reason.replace("_", " ")}</td>
-            </tr>`
-          )
-          .join("");
-      }
-
-      const chartCanvas = document.getElementById("progressChart").getContext("2d");
-      if (chartInstance) chartInstance.destroy();
-
-      chartInstance = new Chart(chartCanvas, {
-        type: "line",
-        data: {
-          labels: rows.map((r) => r.created_at),
-          datasets: [
-            {
-              label: "Hold Time (s)",
-              data: rows.map((r) => r.hold_seconds),
-              borderColor: "#22e58b",
-              backgroundColor: "rgba(34, 229, 139, 0.14)",
-              pointBackgroundColor: "#ff7f2a",
-              pointBorderColor: "#ffffff",
-              pointBorderWidth: 1.5,
-              pointRadius: 5,
-              tension: 0.25,
-              fill: true,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: {
-              beginAtZero: true,
-              suggestedMax: 60,
-              grid: { color: "#1f2d56" },
-              ticks: { color: "#94a3b8" },
-            },
-            x: {
-              grid: { color: "#1f2d56" },
-              ticks: { color: "#94a3b8", maxRotation: 30, minRotation: 0 },
-            },
-          },
-          plugins: {
-            legend: { labels: { color: "#f1f5f9" } },
-          },
-        },
-      });
-    }
-
-    clearHistoryBtn.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      renderProgressView();
-    });
-
-    // --- Test Lifecycle ---
-    function finishTest(reason) {
-      if (!active) return;
-      active = false;
-      state.status = "finished";
-      state.endedReason = reason;
-      if (rafId) cancelAnimationFrame(rafId);
-
-      stopBtn.disabled = true;
-      startBtn.disabled = false;
-      demoBtn.disabled = false;
-
-      saveAttempt(state.holdTime, state.breaks, reason);
-      updateUI({ visible: true, isGood: false, bodyAngle: 0, elbowAngle: 0, hipStatus: "—", issues: [] });
-      startRestTimer();
-    }
-
-    // --- MediaPipe Setup ---
-    async function initModel() {
-      if (poseLandmarker) return;
-      const vision = await FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm"
-      );
-      poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
-        },
-        runningMode: "VIDEO",
-        numPoses: 1,
-      });
-    }
-
-    // --- Demo Skeleton Simulation ---
-    function getDemoLandmarks(t) {
-      // Simulates good form -> brief hip sag (warning at 1st break) -> good -> hip raise (2nd break)
-      let hipY = 0.52;
-      if (t > 4.5 && t < 6.0) hipY = 0.63; // Sagging hips (causes 1st break warning)
-      else if (t > 9.0 && t < 10.6) hipY = 0.39; // Raised hips (causes 2nd break end)
-
-      return {
-        shoulder: { x: 0.28, y: 0.52, visibility: 0.99 },
-        hip: { x: 0.54, y: hipY, visibility: 0.99 },
-        ankle: { x: 0.80, y: 0.52, visibility: 0.99 },
-        elbow: { x: 0.28, y: 0.71, visibility: 0.99 },
-        wrist: { x: 0.17, y: 0.71, visibility: 0.99 },
-        side: "demo",
-      };
-    }
-
-    function resizeCanvasToStage() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        canvas.width = Math.round(rect.width);
-        canvas.height = Math.round(rect.height);
-      }
-    }
-
-    function loop(now) {
-      if (!active) return;
-      const dt = lastFrameTime ? Math.min(0.1, (now - lastFrameTime) / 1000) : 0;
-      lastFrameTime = now;
-
-      if (isDemoMode) {
-        demoElapsed += dt;
-        resizeCanvasToStage();
-        const pts = getDemoLandmarks(demoElapsed);
-        const evaluation = evaluatePlankForm(pts.shoulder, pts.hip, pts.ankle, pts.elbow);
-        drawSkeleton(pts, evaluation.isGood);
-        stepState(evaluation, dt);
-        updateUI(evaluation, pts.side);
-      } else if (video.readyState >= 2) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const result = poseLandmarker.detectForVideo(video, now);
-        if (result.landmarks && result.landmarks.length > 0) {
-          const pts = pickSideLandmarks(result.landmarks[0]);
-          const evaluation = evaluatePlankForm(pts.shoulder, pts.hip, pts.ankle, pts.elbow);
-          drawSkeleton(pts, evaluation.isGood);
-          stepState(evaluation, dt);
-          updateUI(evaluation, pts.side);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          const evaluation = evaluatePlankForm(null, null, null, null);
-          stepState(evaluation, dt);
-          updateUI(evaluation, "—");
-        }
-      }
-
-      if (active) rafId = requestAnimationFrame(loop);
-    }
-
-    // --- Button Handlers ---
-    startBtn.addEventListener("click", async () => {
-      startBtn.disabled = true;
-      demoBtn.disabled = true;
-      isDemoMode = false;
-      feedbackBox.className = "rounded-xl border border-[#1f2d56] bg-[#101935] px-4 py-3 text-sm font-medium text-slate-300";
-      feedbackBox.textContent = "Loading MediaPipe Pose Landmarker and requesting webcam access...";
-
-      try {
-        await initModel();
-        if (!stream) {
-          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-          video.srcObject = stream;
-        }
-        stagePlaceholder.classList.add("hidden");
-        resetState();
-        active = true;
-        lastFrameTime = 0;
-        stopBtn.disabled = false;
-        rafId = requestAnimationFrame(loop);
-      } catch (err) {
-        startBtn.disabled = false;
-        demoBtn.disabled = false;
-        feedbackBox.className = "rounded-xl border border-[#ff7f2a]/60 bg-[#ff7f2a]/10 px-4 py-3 text-sm font-medium text-[#ffb37c]";
-        feedbackBox.textContent = "Could not access webcam. Make sure camera permissions are allowed, or click Demo Mode to preview the test.";
-      }
-    });
-
-    demoBtn.addEventListener("click", () => {
-      isDemoMode = true;
-      startBtn.disabled = true;
-      demoBtn.disabled = true;
-      stagePlaceholder.classList.add("hidden");
-      resetState();
-      active = true;
-      lastFrameTime = 0;
-      stopBtn.disabled = false;
-      rafId = requestAnimationFrame(loop);
-    });
-
-    stopBtn.addEventListener("click", () => finishTest("manual"));
-  </script>
+      await openCamera();
+    } else { canvas.width = 640; canvas.height = 480; $("stage").classList.remove("mirror"); $("stage").style.aspectRatio = "4/3"; }
+  } catch {
+    show("Camera could not start. Allow camera permission.", COLORS.out);
+    $("start").disabled = $("demo").disabled = false;
+    return;
+  }
+  clearInterval(restId); $("rest").textContent = "";
+  test = { hold: 0, good: 0, bad: 0, breaks: 0 };
+  last = clock = 0; smooth = null; side = undefined;
+  $("stop").disabled = false;
+  navigator.wakeLock?.request("screen").then(l => lock = l).catch(() => {});
+  say("Get into plank position");
+  raf = requestAnimationFrame(loop);
+}
+async function finish(reason) {
+  if (!test || test.done) return;
+  test.done = true; cancelAnimationFrame(raf); lock?.release().catch(() => {});
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  $("stop").disabled = true; $("start").disabled = $("demo").disabled = false;
+  if (!test.started) { show("Test not started", "#fff"); return; }
+  const row = { hold_seconds: Math.round(test.hold), form_breaks: test.breaks, ended_reason: reason };
+  show(`Test over: ${row.hold_seconds} seconds`, COLORS.good); say(`Test over. ${row.hold_seconds} seconds`);
+  write("plank_attempts", JSON.stringify([...local(), { ...row, created_at: new Date().toISOString() }].slice(-50)));
+  let left = 180;
+  restId = setInterval(() => {
+    left--;
+    $("rest").textContent = left > 0 ? `Seated rest: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Rest complete";
+    if (left <= 0) { clearInterval(restId); say("Rest complete"); }
+  }, 1000);
+  try { await api("POST", row); } catch {}
+  history();
+}
+$("start").onclick = () => start(false);
+$("demo").onclick = () => start(true);
+$("stop").onclick = () => finish("manual");
+$("flip").onclick = async () => {
+  facing = facing === "user" ? "environment" : "user";
+  $("flip").textContent = `Camera: ${facing === "user" ? "front" : "back"}`;
+  smooth = null;
+  if (stream) await openCamera().catch(() => show("Could not switch camera", COLORS.out));
+};
+$("voice").onclick = () => { voice = !voice; $("voice").textContent = `Voice: ${voice ? "on" : "off"}`; if (!voice) window.speechSynthesis?.cancel(); };
+$("clear").onclick = async () => {
+  if (!confirm("Delete all your attempts?")) return;
+  write("plank_attempts", "[]");
+  try { await api("DELETE"); } catch {}
+  history();
+};
+history();
+</script>
 </body>
 </html>
