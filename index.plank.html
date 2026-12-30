@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plank Test Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-a: #f8fafc;
+    --bg-b: #f1f5f9;
+    --bg-c: #e2e8f0;
+    --glow-1: rgba(16, 185, 129, 0.12);
+    --glow-2: rgba(14, 165, 233, 0.12);
+    --glow-3: rgba(245, 158, 11, 0.10);
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    --border: rgba(15, 23, 42, 0.10);
+    --border-bright: rgba(14, 165, 233, 0.55);
+    --text: #0f172a;
+    --muted: #475569;
+    --good: #10b981;
+    --fix: #f59e0b;
+    --out: #f43f5e;
+    --accent: #0ea5e9;
+    --accent-2: #6366f1;
+    --accent-3: #14b8a6;
+    --grad-primary: linear-gradient(135deg, #10b981 0%, #0ea5e9 55%, #6366f1 100%);
+    --grad-warm: linear-gradient(135deg, #f59e0b 0%, #f43f5e 100%);
+    --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+
+  body[data-theme="aurora"] {
+    --bg-a: #0a1428;
+    --bg-b: #0e1d38;
+    --bg-c: #132247;
+    --glow-1: rgba(45, 212, 191, 0.22);
+    --glow-2: rgba(167, 139, 250, 0.20);
+    --glow-3: rgba(251, 191, 36, 0.14);
+    --surface: rgba(16, 28, 56, 0.82);
+    --surface-2: rgba(24, 41, 78, 0.78);
+    --surface-3: rgba(31, 52, 98, 0.7);
+    --border: rgba(148, 163, 184, 0.22);
+    --border-bright: rgba(56, 189, 248, 0.45);
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --accent: #38bdf8;
+    --accent-2: #a78bfa;
+    --accent-3: #2dd4bf;
+    --grad-primary: linear-gradient(135deg, #2ee6a6 0%, #38bdf8 55%, #818cf8 100%);
+    --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  body[data-theme="sunrise"] {
+    --bg-a: #1a1026;
+    --bg-b: #281533;
+    --bg-c: #1c1938;
+    --glow-1: rgba(251, 146, 60, 0.24);
+    --glow-2: rgba(244, 114, 182, 0.22);
+    --glow-3: rgba(250, 204, 21, 0.16);
+    --surface: rgba(16, 28, 56, 0.82);
+    --surface-2: rgba(24, 41, 78, 0.78);
+    --surface-3: rgba(31, 52, 98, 0.7);
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --accent: #fb923c;
+    --accent-2: #f472b6;
+    --accent-3: #facc15;
+    --grad-primary: linear-gradient(135deg, #facc15 0%, #fb923c 50%, #f472b6 100%);
+    --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  body[data-theme="ocean"] {
+    --bg-a: #061523;
+    --bg-b: #082338;
+    --bg-c: #0b2f47;
+    --glow-1: rgba(34, 211, 238, 0.24);
+    --glow-2: rgba(52, 211, 153, 0.20);
+    --glow-3: rgba(96, 165, 250, 0.16);
+    --surface: rgba(16, 28, 56, 0.82);
+    --surface-2: rgba(24, 41, 78, 0.78);
+    --surface-3: rgba(31, 52, 98, 0.7);
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --accent: #22d3ee;
+    --accent-2: #34d399;
+    --accent-3: #60a5fa;
+    --grad-primary: linear-gradient(135deg, #34d399 0%, #22d3ee 55%, #60a5fa 100%);
+    --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 12% 8%, var(--glow-1), transparent 38%),
+      radial-gradient(circle at 88% 12%, var(--glow-2), transparent 40%),
+      radial-gradient(circle at 50% 95%, var(--glow-3), transparent 45%),
+      linear-gradient(160deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+    color: var(--text);
+    font: 15px/1.48 "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 16px 14px calc(32px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+    transition: background 0.35s ease;
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  main { max-width: 1020px; margin: 0 auto; display: grid; gap: 16px; position: relative; z-index: 1; }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 2px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: var(--grad-primary);
+    display: grid; place-items: center;
+    font-size: 1.35rem;
+    box-shadow: 0 8px 24px rgba(46, 230, 166, 0.32);
+    flex-shrink: 0;
+  }
+  .brand-text h1 {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    background: var(--grad-primary);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .tagline {
+    margin: 1px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .header-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  .badge-chip.streak { border-color: rgba(245, 158, 11, 0.45); background: #fffbeb; color: #b45309; }
+  .badge-chip.total { border-color: rgba(14, 165, 233, 0.4); background: #f0f9ff; color: #0369a1; }
+  body[data-theme="aurora"] .badge-chip.streak,
+  body[data-theme="sunrise"] .badge-chip.streak,
+  body[data-theme="ocean"] .badge-chip.streak { background: var(--surface); color: #fde68a; }
+  body[data-theme="aurora"] .badge-chip.total,
+  body[data-theme="sunrise"] .badge-chip.total,
+  body[data-theme="ocean"] .badge-chip.total { background: var(--surface); color: #bae6fd; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--grad-primary);
+    padding: 6px 13px;
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);
+  }
+  .pill-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #ffffff;
+    opacity: 0.9;
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.35); opacity: 0.35; }
+  }
+
+  /* Glass Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Stage */
+  #stage {
+    position: relative;
+    width: 100%;
+    max-height: 68vh;
+    aspect-ratio: 4 / 3;
+    margin: 0 auto;
+    background: radial-gradient(circle at center, #0e1a36 0%, #050a18 100%);
+    border: 3px solid var(--border-bright);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+  #stage:fullscreen { max-height: 100vh; border-radius: 0; border-width: 0; }
+  #stageWrap { position: absolute; inset: 0; transform-origin: center center; transition: transform 0.25s ease; }
+  #stage video, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  #stage.mirror #stageWrap { transform: scaleX(-1); }
+
+  /* Goal progress bar inside top edge of stage */
+  .stage-progress-track {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    z-index: 7;
+    overflow: hidden;
+  }
+  .stage-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--grad-primary);
+    transition: width 0.12s linear;
+    box-shadow: 0 0 12px rgba(46, 230, 166, 0.8);
+  }
+
+  .stage-controls {
+    position: absolute;
+    top: 14px; right: 12px; left: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    z-index: 6; pointer-events: none;
+  }
+  .stage-controls-group { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
+  .icon-btn, .stage-select {
+    min-height: 36px; padding: 0 11px; border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(9, 17, 36, 0.72);
+    backdrop-filter: blur(8px);
+    color: #f8fafc;
+    font: 600 0.78rem "Plus Jakarta Sans", system-ui, sans-serif;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .icon-btn:hover, .stage-select:hover {
+    background: rgba(30, 50, 96, 0.9);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .icon-btn.active {
+    background: rgba(46, 230, 166, 0.22);
+    border-color: var(--good);
+    color: #a7f3d0;
+  }
+
+  .stage-hud {
+    position: absolute;
+    bottom: 12px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    z-index: 6; pointer-events: none;
+  }
+  .hud-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hud-chip {
+    background: rgba(9, 17, 36, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+
+  /* Positive Coaching Banner */
+  .coach-card {
+    display: grid;
+    gap: 6px;
+    text-align: center;
+    padding: 14px 18px;
+    border-left: 5px solid var(--good);
+    background: var(--surface);
+  }
+  #msg {
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+  }
+  #tipText {
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* Alarm Banner */
+  .alarm-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fff1f2;
+    border: 1px solid var(--out);
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-weight: 700;
+    color: #be123c;
+    animation: glowAlert 1s infinite alternate;
+  }
+  .alarm-banner.active { display: flex; }
+  @keyframes glowAlert {
+    from { box-shadow: 0 0 0 rgba(251, 113, 133, 0.2); }
+    to { box-shadow: 0 0 22px rgba(251, 113, 133, 0.45); }
+  }
+
+  /* Difficulty Presets */
+  .presets-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .presets-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .preset-btn {
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font: 700 0.8rem "Plus Jakarta Sans", system-ui, sans-serif;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .preset-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .preset-btn.active {
+    background: var(--grad-primary);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+  }
+
+  /* Settings Grid */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 700px) { .settings-grid { grid-template-columns: repeat(4, 1fr); } }
+  .field label {
+    display: block;
+    font-size: 0.71rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field input, .field select {
+    width: 100%;
+    min-height: 42px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 0 11px;
+    font: 600 0.9rem "Plus Jakarta Sans", system-ui, sans-serif;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  }
+
+  /* Enhanced Stats Row */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 14px;
+  }
+  @media (min-width: 720px) { .stats { grid-template-columns: repeat(6, 1fr); } }
+  @media (max-width: 480px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.85;
+  }
+  .stat.s-hold::before { background: var(--good); }
+  .stat.s-pct::before { background: var(--accent-3); }
+  .stat.s-breaks::before { background: var(--fix); }
+  .stat.s-best::before { background: var(--accent); }
+  .stat.s-avg::before { background: var(--accent-2); }
+  .stat.s-count::before { background: var(--out); }
+  .stat span {
+    display: block;
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .stat b {
+    display: block;
+    font-size: 1.55rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+  #time { color: var(--good); }
+  #goalPct { color: var(--accent-3); }
+  #breaks { color: var(--fix); }
+  #best { color: var(--accent); }
+  #avgHold { color: var(--accent-2); }
+  #sessionCount { color: var(--out); }
+
+  /* Action Buttons */
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 680px) { .buttons { grid-template-columns: repeat(3, 1fr); } }
+  button.action {
+    min-height: 50px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    font: 700 0.94rem "Plus Jakarta Sans", system-ui, sans-serif;
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  button.action:hover:not(:disabled) { transform: translateY(-2px); background: var(--surface-3); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22); }
+  button.action:active:not(:disabled) { transform: translateY(0); }
+  button.go {
+    background: var(--grad-primary);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+  }
+  button.go:hover:not(:disabled) { box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38); background: var(--grad-primary); }
+  button.stop { background: #fff1f2; border-color: rgba(244, 63, 94, 0.45); color: #be123c; }
+  button.demo-btn { background: #eef2ff; border-color: rgba(99, 102, 241, 0.35); color: #4338ca; }
+  button.danger { color: #be123c; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+  body[data-theme="aurora"] button.stop,
+  body[data-theme="sunrise"] button.stop,
+  body[data-theme="ocean"] button.stop { background: rgba(251, 113, 133, 0.18); color: #fecdd3; }
+  body[data-theme="aurora"] button.demo-btn,
+  body[data-theme="sunrise"] button.demo-btn,
+  body[data-theme="ocean"] button.demo-btn { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; }
+  body[data-theme="aurora"] button.danger,
+  body[data-theme="sunrise"] button.danger,
+  body[data-theme="ocean"] button.danger { color: #fda4af; }
+
+  /* Legend & Live Metrics */
+  .legend-card { display: grid; gap: 10px; font-size: 0.88rem; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 10px 18px; color: var(--muted); font-weight: 600; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .metrics-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding-top: 10px; border-top: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  #rest {
+    color: #ffffff;
+    background: var(--grad-primary);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: none;
+  }
+  #rest.active { display: inline-block; }
+
+  /* History Section */
+  .history-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;
+  }
+  .history-header h2 { margin: 0; font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+  .history-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  #note { font-size: 0.78rem; color: #b45309; margin: 0 0 10px; }
+  .chart-wrap { position: relative; height: 240px; width: 100%; margin-bottom: 14px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+  th {
+    color: var(--muted); font-weight: 700; font-size: 0.73rem;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 9px 8px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 10px 8px; border-bottom: 1px solid rgba(15, 23, 42, 0.08); font-variant-numeric: tabular-nums; font-weight: 500; }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: var(--surface-2); }
+  .badge-best, .badge-reason {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.69rem; font-weight: 800; letter-spacing: 0.03em;
+  }
+  .badge-best { margin-left: 6px; background: #e0f2fe; color: #0369a1; border: 1px solid rgba(14, 165, 233, 0.35); }
+  .badge-reason.goal { background: #ecfdf5; color: #047857; border: 1px solid rgba(16, 185, 129, 0.35); }
+  .badge-reason.breaks { background: #fffbeb; color: #b45309; border: 1px solid rgba(245, 158, 11, 0.35); }
+  .badge-reason.manual { background: #eef2ff; color: #4338ca; border: 1px solid rgba(99, 102, 241, 0.35); }
+  .empty { text-align: center; color: var(--muted); padding: 22px 8px; font-weight: 600; }
+</style>
+</head>
+<body data-theme="white">
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">⚡</div>
+      <div class="brand-text">
+        <h1>Plank Test Pro</h1>
+        <p class="tagline">Build core strength, celebrate every second!</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge-chip streak" id="streakBadge">🔥 0-day streak</span>
+      <span class="badge-chip total" id="totalBadge">⏱ 0s total</span>
+      <span class="pill" id="modePill"><i class="pill-dot"></i><span>Ready</span></span>
+    </div>
+  </header>
+
+  <div id="alarmBanner" class="alarm-banner" role="alert">
+    <span>🎉 Goal time reached! You crushed it!</span>
+    <button id="stopAlarm" class="action stop" style="min-height:38px;padding:0 14px">Stop alarm</button>
+  </div>
+
+  <div class="card">
+    <div id="userBox" hidden>
+      Logged in as <b id="userName"></b> <button type="button" id="logout" class="preset-btn">Log out</button>
+    </div>
+    <div id="authBox">
+      <form id="auth" class="settings-grid">
+        <div class="field"><input name="username" placeholder="Username" aria-label="Username" required></div>
+        <div class="field"><input name="password" type="password" placeholder="Password (8+ characters)" aria-label="Password" required></div>
+        <button class="preset-btn" value="login">Log in</button>
+        <button class="preset-btn" value="register">Create account</button>
+      </form>
+      <div id="authError" role="alert"></div>
+    </div>
+  </div>
+
+  <div id="stage">
+    <div class="stage-progress-track"><div class="stage-progress-fill" id="progressFill"></div></div>
+    <div id="stageWrap">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="overlay" width="640" height="480"></canvas>
+    </div>
+    <div class="stage-controls">
+      <div class="stage-controls-group">
+        <select id="camSelect" class="stage-select" aria-label="Select camera">
+          <option value="">Default camera</option>
+        </select>
+        <button id="gridBtn" class="icon-btn" type="button">⊞ Grid</button>
+      </div>
+      <div class="stage-controls-group">
+        <button id="flipBtn" class="icon-btn" type="button">⇄ Flip</button>
+        <button id="rotateBtn" class="icon-btn" type="button">↻ 0°</button>
+        <button id="zenBtn" class="icon-btn" type="button">⛶ Zen</button>
+      </div>
+    </div>
+    <div class="stage-hud">
+      <div class="hud-group">
+        <span class="hud-chip" id="hudAngle">Angle: –</span>
+        <span class="hud-chip" id="hudArm">Arm: –</span>
+        <span class="hud-chip" id="hudHip">Hips: –</span>
+      </div>
+      <span class="hud-chip" id="hudPos">Status: Ready</span>
+    </div>
+  </div>
+
+  <div class="card coach-card" id="coachCard" aria-live="polite">
+    <div id="msg">Place your phone on the floor, side-on, head to heels in view. You've got this!</div>
+    <div id="tipText">💡 Tip: Keep your neck neutral and breathe steadily through your nose.</div>
+  </div>
+
+  <div class="card">
+    <div class="presets-row">
+      <span class="presets-label">Difficulty</span>
+      <button type="button" class="preset-btn" data-preset="beginner" data-target="30" data-breaks="3">🌱 Beginner (30s)</button>
+      <button type="button" class="preset-btn active" data-preset="intermediate" data-target="60" data-breaks="2">⚡ Intermediate (60s)</button>
+      <button type="button" class="preset-btn" data-preset="pro" data-target="120" data-breaks="2">🚀 Pro (120s)</button>
+      <button type="button" class="preset-btn" data-preset="beast" data-target="180" data-breaks="1">🔥 Beast (180s)</button>
+      <button type="button" class="preset-btn" data-preset="custom">🎛 Custom</button>
+    </div>
+
+    <div class="settings-grid">
+      <div class="field">
+        <label for="targetInput">Target Time (sec)</label>
+        <input id="targetInput" type="number" min="5" max="600" value="60">
+      </div>
+      <div class="field">
+        <label for="maxBreaksInput">Allowed Breaks</label>
+        <input id="maxBreaksInput" type="number" min="1" max="10" value="2">
+      </div>
+      <div class="field">
+        <label for="strictnessSelect">Form Strictness</label>
+        <select id="strictnessSelect">
+          <option value="relaxed">Relaxed (forgiving)</option>
+          <option value="standard" selected>Standard (balanced)</option>
+          <option value="strict">Strict (competition)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="restDurationSelect">Rest Timer</label>
+        <select id="restDurationSelect">
+          <option value="60">60 seconds</option>
+          <option value="120">120 seconds</option>
+          <option value="180" selected>180 seconds</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="soundFxToggle">Sound FX (Beeps)</label>
+        <select id="soundFxToggle">
+          <option value="on" selected>On</option>
+          <option value="off">Off</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="alarmToggle">Target Alarm</label>
+        <select id="alarmToggle">
+          <option value="on" selected>On (ring at end)</option>
+          <option value="off">Off</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="voiceSelect">Voice Cues</label>
+        <select id="voiceSelect">
+          <option value="on" selected>On</option>
+          <option value="off">Off</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="themeSelect">Color Vibe</label>
+        <select id="themeSelect">
+          <option value="white" selected>🤍 Clean White</option>
+          <option value="aurora">✨ Positive Aurora</option>
+          <option value="sunrise">🌅 Sunrise Energy</option>
+          <option value="ocean">🌊 Ocean Focus</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card stats">
+    <div class="stat s-hold"><span>Hold Time</span><b id="time">0.0</b></div>
+    <div class="stat s-pct"><span>Goal Progress</span><b id="goalPct">0%</b></div>
+    <div class="stat s-breaks"><span>Breaks</span><b id="breaks">0/2</b></div>
+    <div class="stat s-best"><span>Personal Best</span><b id="best">0s</b></div>
+    <div class="stat s-avg"><span>Average Hold</span><b id="avgHold">0s</b></div>
+    <div class="stat s-count"><span>Sessions</span><b id="sessionCount">0</b></div>
+  </div>
+
+  <div class="buttons">
+    <button id="start" class="action go">▶ Start Test</button>
+    <button id="stop" class="action stop" disabled>⏹ Stop &amp; Save</button>
+    <button id="demo" class="action demo-btn">✨ Demo Mode</button>
+    <button id="testAlarm" class="action">🔔 Test Alarm</button>
+    <button id="export" class="action">📥 Export CSV</button>
+    <button id="clear" class="action danger">🗑 Clear History</button>
+  </div>
+
+  <div class="card legend-card">
+    <div class="legend-row">
+      <span><i class="dot" style="background:var(--good)"></i>Strong, straight form</span>
+      <span><i class="dot" style="background:var(--fix)"></i>Adjust hips / posture</span>
+      <span><i class="dot" style="background:var(--out)"></i>Step into plank view</span>
+    </div>
+    <div class="metrics-bar">
+      <span id="metrics">Body angle: – · Arm tilt: – · Hips: – · Goal: 1:00</span>
+      <span id="rest"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="history-header">
+      <h2>Progress &amp; Insights</h2>
+      <span class="history-sub" id="historySummary">Your latest 20 sessions</span>
+    </div>
+    <div id="note"></div>
+    <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Hold</th><th>Breaks</th><th>Result</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18";
+const $ = id => document.getElementById(id);
+const video = $("video"), canvas = $("overlay"), ctx = canvas.getContext("2d");
+const confettiCanvas = $("confettiCanvas"), cctx = confettiCanvas.getContext("2d");
+const COLORS = { good: "#2ee6a6", fix: "#fbbf24", out: "#fb7185" };
+
+const STRICTNESS = {
+  relaxed:  { level: 36, minAngle: 120, goodAngle: 158, sag: 0.085, arm: 20 },
+  standard: { level: 30, minAngle: 130, goodAngle: 165, sag: 0.06,  arm: 15 },
+  strict:   { level: 24, minAngle: 140, goodAngle: 171, sag: 0.042, arm: 10 }
+};
+
+const TIPS = [
+  "💡 Tip: Keep your neck neutral and gaze gently toward the floor between your thumbs.",
+  "💡 Tip: Squeeze your glutes and quads to take pressure off your lower back.",
+  "💡 Tip: Breathe calmly and steadily—slow exhales help you hold longer!",
+  "💡 Tip: Press the floor away with your forearms to keep your shoulders strong.",
+  "💡 Tip: Consistency beats perfection. Every plank builds a stronger you!"
+];
+
+let model, stream, raf, restId, lock, chart, test, smooth, side, audioCtx, alarmInterval;
+let facing = "environment", rotation = 0, deviceId = "", demo = false, showGrid = false;
+let last = 0, clock = 0, said = "", saidAt = 0, lastRows = [], tipIndex = 0;
+
+const fmtTime = s => s >= 60 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : `${s.toFixed(1)}`;
+const fmtShort = s => s >= 60 ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}` : `${Math.round(s)}s`;
+const getTarget = () => Math.max(5, Math.min(600, Number($("targetInput").value) || 60));
+const getMaxBreaks = () => Math.max(1, Math.min(10, Number($("maxBreaksInput").value) || 2));
+const getRestDuration = () => Number($("restDurationSelect").value) || 180;
+const setPill = txt => { const span = $("modePill").querySelector("span"); if (span) span.textContent = txt; else $("modePill").textContent = txt; };
+
+setInterval(() => {
+  tipIndex = (tipIndex + 1) % TIPS.length;
+  $("tipText").textContent = TIPS[tipIndex];
+}, 9000);
+
+function applyTransform() {
+  const mirror = facing === "user" ? "scaleX(-1) " : "";
+  $("stageWrap").style.transform = `${mirror}rotate(${rotation}deg)`;
+  $("rotateBtn").textContent = `↻ ${rotation}°`;
+}
+
+function updateGoalDisplay() {
+  const target = getTarget();
+  const hold = test ? test.hold : 0;
+  const pct = Math.min(100, Math.round((hold / target) * 100));
+  $("goalPct").textContent = `${pct}%`;
+  $("progressFill").style.width = `${pct}%`;
+  $("breaks").textContent = `${test ? test.breaks : 0}/${getMaxBreaks()}`;
+}
+
+function beep(freq = 880, dur = 0.14, force = false) {
+  if (!force && $("soundFxToggle").value !== "on") return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+
+function startAlarm() {
+  if ($("alarmToggle").value !== "on") return;
+  stopAlarm();
+  $("alarmBanner").classList.add("active");
+  const ring = () => { beep(1040, 0.2, true); setTimeout(() => beep(780, 0.2, true), 230); };
+  ring();
+  alarmInterval = setInterval(ring, 900);
+}
+
+function stopAlarm() {
+  clearInterval(alarmInterval);
+  alarmInterval = null;
+  $("alarmBanner").classList.remove("active");
+}
+
+// Celebratory confetti burst
+function launchConfetti() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  const palette = ["#2ee6a6", "#38bdf8", "#fbbf24", "#fb7185", "#a78bfa", "#facc15"];
+  const pieces = Array.from({ length: 120 }, () => ({
+    x: Math.random() * confettiCanvas.width,
+    y: -20 - Math.random() * 140,
+    w: 6 + Math.random() * 7,
+    h: 5 + Math.random() * 6,
+    vx: (Math.random() - 0.5) * 4,
+    vy: 2.5 + Math.random() * 4.5,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.2,
+    color: palette[Math.floor(Math.random() * palette.length)]
+  }));
+  let frames = 0;
+  function tick() {
+    frames++;
+    cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    for (const p of pieces) {
+      p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+      cctx.save();
+      cctx.translate(p.x, p.y);
+      cctx.rotate(p.rot);
+      cctx.fillStyle = p.color;
+      cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cctx.restore();
+    }
+    if (frames < 180) requestAnimationFrame(tick);
+    else cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  }
+  tick();
+}
+
+const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const local = () => JSON.parse(read("plank_attempts") || "[]");
+
+async function api(method = "GET", body, url = "/api/results") {
+  const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Server error");
+  return data;
+}
+
+function calcStreak(rows) {
+  if (!rows.length) return 0;
+  const days = new Set(rows.map(r => new Date(r.created_at).toDateString()));
+  let streak = 0;
+  const d = new Date();
+  while (days.has(d.toDateString())) {
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function reasonBadge(reason) {
+  if (reason === "target_reached") return `<span class="badge-reason goal">Goal Reached</span>`;
+  if (reason === "max_breaks") return `<span class="badge-reason breaks">Break Limit</span>`;
+  return `<span class="badge-reason manual">Completed</span>`;
+}
+
+async function history() {
+  let rows, note = "";
+  try { rows = await api(); } catch { rows = local(); note = "Not connected to your account. Showing history saved on this device."; }
+  const allRows = rows;
+  rows = rows.slice(-20); lastRows = rows;
+
+  const bestVal = Math.max(0, ...allRows.map(r => Number(r.hold_seconds) || 0));
+  const totalSec = allRows.reduce((s, r) => s + (Number(r.hold_seconds) || 0), 0);
+  const avgSec = allRows.length ? totalSec / allRows.length : 0;
+  const streak = calcStreak(allRows);
+
+  $("best").textContent = fmtShort(bestVal);
+  $("avgHold").textContent = fmtShort(avgSec);
+  $("sessionCount").textContent = allRows.length;
+  $("streakBadge").textContent = `🔥 ${streak}-day streak`;
+  $("totalBadge").textContent = `⏱ ${fmtShort(totalSec)} total`;
+  $("historySummary").textContent = allRows.length ? `Showing last ${rows.length} of ${allRows.length} sessions` : "No sessions yet";
+  $("note").textContent = note;
+
+  const dates = rows.map(r => new Date(r.created_at).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }));
+  $("rows").innerHTML = rows.length
+    ? rows.map((r, i) => {
+        const secs = Number(r.hold_seconds) || 0;
+        const badge = bestVal > 0 && secs === bestVal ? `<span class="badge-best">BEST</span>` : "";
+        return `<tr><td>${dates[i]}</td><td><strong>${fmtShort(secs)}</strong>${badge}</td><td>${Number(r.form_breaks)}</td><td>${reasonBadge(r.ended_reason)}</td></tr>`;
+      }).reverse().join("")
+    : `<tr><td colspan="4" class="empty">✨ No attempts yet. Press <b>Start Test</b> or try <b>Demo Mode</b>!</td></tr>`;
+
+  if (window.Chart) {
+    chart?.destroy();
+    const chartCtx = $("chart").getContext("2d");
+    const isLight = (document.body.getAttribute("data-theme") || "white") === "white";
+    const tickColor = isLight ? "#475569" : "#cbd5e1";
+    const gridColor = isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148,163,184,0.12)";
+    const legendColor = isLight ? "#1e293b" : "#e2e8f0";
+    const grad = chartCtx.createLinearGradient(0, 0, 0, 220);
+    grad.addColorStop(0, isLight ? "rgba(16, 185, 129, 0.28)" : "rgba(46, 230, 166, 0.38)");
+    grad.addColorStop(1, "rgba(14, 165, 233, 0.02)");
+
+    chart = new Chart(chartCtx, {
+      data: {
+        labels: dates,
+        datasets: [
+          {
+            type: "line",
+            label: "Hold Time (s)",
+            data: rows.map(r => r.hold_seconds),
+            borderColor: isLight ? "#10b981" : "#2ee6a6",
+            backgroundColor: grad,
+            borderWidth: 3,
+            fill: true,
+            tension: 0.32,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: isLight ? "#0ea5e9" : "#38bdf8",
+            pointBorderColor: isLight ? "#ffffff" : "#061523",
+            pointBorderWidth: 2,
+            yAxisID: "y"
+          },
+          {
+            type: "bar",
+            label: "Form Breaks",
+            data: rows.map(r => r.form_breaks),
+            backgroundColor: isLight ? "rgba(245, 158, 11, 0.30)" : "rgba(251, 191, 36, 0.35)",
+            borderColor: isLight ? "rgba(245, 158, 11, 0.75)" : "rgba(251, 191, 36, 0.7)",
+            borderWidth: 1,
+            borderRadius: 6,
+            barThickness: 14,
+            yAxisID: "y1"
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { labels: { color: legendColor, font: { family: "Plus Jakarta Sans", weight: "600" } } } },
+        scales: {
+          x: { ticks: { color: tickColor, maxRotation: 30 }, grid: { color: gridColor } },
+          y: { beginAtZero: true, position: "left", title: { display: true, text: "Seconds", color: isLight ? "#059669" : "#6ee7b7" }, ticks: { color: tickColor }, grid: { color: gridColor } },
+          y1: { beginAtZero: true, position: "right", title: { display: true, text: "Breaks", color: isLight ? "#d97706" : "#fde68a" }, ticks: { color: isLight ? "#b45309" : "#fde68a", stepSize: 1 }, grid: { drawOnChartArea: false } }
+        }
+      }
+    });
+  }
+}
+
+function say(text) {
+  if ($("voiceSelect").value !== "on" || !window.speechSynthesis || (text === said && Date.now() - saidAt < 4500)) return;
+  said = text; saidAt = Date.now(); speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+
+function show(text, color) {
+  $("msg").textContent = text;
+  $("msg").style.color = color;
+  $("coachCard").style.borderLeftColor = color;
+  $("stage").style.borderColor = color;
+}
+
+function pick(lm) {
+  const sides = [[11, 13, 23, 27, 15], [12, 14, 24, 28, 16]];
+  const score = s => s.slice(0, 4).reduce((t, i) => t + lm[i].visibility, 0);
+  if (side === undefined || score(sides[1 - side]) > score(sides[side]) + 0.4) { side = score(sides[0]) >= score(sides[1]) ? 0 : 1; smooth = null; }
+  const ids = sides[side];
+  const raw = ids.map(i => ({ x: lm[i].x * canvas.width, y: lm[i].y * canvas.height, v: lm[i].visibility }));
+  smooth = smooth ? raw.map((p, i) => ({ x: smooth[i].x + 0.4 * (p.x - smooth[i].x), y: smooth[i].y + 0.4 * (p.y - smooth[i].y), v: p.v })) : raw;
+  return smooth;
+}
+
+function check([s, e, h, a]) {
+  const cfg = STRICTNESS[$("strictnessSelect").value] || STRICTNESS.standard;
+  const u = [s.x - h.x, s.y - h.y], v = [a.x - h.x, a.y - h.y];
+  const deg = r => r * 180 / Math.PI;
+  const angle = deg(Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1)))));
+  const level = deg(Math.atan2(Math.abs(a.y - s.y), Math.abs(a.x - s.x)));
+  const arm = deg(Math.atan2(Math.abs(e.x - s.x), e.y - s.y));
+  const dx = a.x - s.x;
+  const t = Math.abs(dx) < 1 ? 0.5 : (h.x - s.x) / dx;
+  const sag = (h.y - (s.y + t * (a.y - s.y))) / (Math.hypot(dx, a.y - s.y) || 1);
+
+  let pos = "Strong Form!", kind = "good", text = "Awesome form! Hold steady ✨", hipLabel = "Aligned";
+  if (level > cfg.level || angle < cfg.minAngle || e.y < s.y) { kind = "out"; pos = "Not in plank"; hipLabel = "–"; text = "Get into plank position — you've got this!"; }
+  else if (sag > cfg.sag) { kind = "fix"; pos = "Hips too low"; hipLabel = "Low"; text = "Gently lift your hips up"; }
+  else if (sag < -cfg.sag) { kind = "fix"; pos = "Hips too high"; hipLabel = "High"; text = "Lower your hips into a straight line"; }
+  else if (angle < cfg.goodAngle) { kind = "fix"; pos = "Body bent"; hipLabel = "Curved"; text = "Lengthen and straighten your body"; }
+  else if (arm > cfg.arm) { kind = "fix"; pos = "Arms angled"; hipLabel = "Aligned"; text = "Stack elbows right under shoulders"; }
+
+  $("metrics").textContent = `Body angle: ${Math.round(angle)}° · Arm tilt: ${Math.round(arm)}° · Hips: ${hipLabel} · Goal: ${fmtShort(getTarget())}`;
+  $("hudAngle").textContent = `Angle: ${Math.round(angle)}°`;
+  $("hudArm").textContent = `Arm: ${Math.round(arm)}°`;
+  $("hudHip").textContent = `Hips: ${hipLabel}`;
+  $("hudPos").textContent = `Status: ${pos}`;
+  $("hudAngle").style.color = $("hudArm").style.color = $("hudHip").style.color = $("hudPos").style.color = COLORS[kind];
+  return { kind, text, angle, pos };
+}
+
+function drawGrid() {
+  if (!showGrid) return;
+  ctx.save();
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    const x = (canvas.width / 4) * i;
+    const y = (canvas.height / 4) * i;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+  ctx.strokeStyle = "rgba(46, 230, 166, 0.45)";
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+  ctx.restore();
+}
+
+function draw(p, color) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawGrid();
+  if (test && !test.started && test.good > 0) {
+    ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(0, 0, canvas.width, 14);
+    ctx.fillStyle = COLORS.good; ctx.fillRect(0, 0, canvas.width * Math.min(1, test.good), 14);
+  }
+  if (!p) return;
+  const [s, e, h, a, w] = p, size = Math.max(6, canvas.width / 68);
+  ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = "rgba(255,255,255,0.38)"; ctx.lineWidth = Math.max(2, size / 3);
+  ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(a.x, a.y); ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = size / 1.8;
+  for (const [m, n] of [[s, h], [h, a], [s, e], [e, w]]) { ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(n.x, n.y); ctx.stroke(); }
+  for (const q of p) { ctx.beginPath(); ctx.arc(q.x, q.y, size, 0, Math.PI * 2); ctx.fill(); }
+}
+
+function demoPoints(t) {
+  const hip = t < 2 ? 0.3 : (t > 6 && t < 8) || (t > 11 && t < 13) ? 0.62 : 0.52;
+  return [[.28, .52], [.28, .71], [.54, hip], [.8, .52], [.17, .71]].map(([x, y]) => ({ x: x * canvas.width, y: y * canvas.height, v: 1 }));
+}
+
+function step(result, dt) {
+  const target = getTarget(), maxBreaks = getMaxBreaks(), ok = result.kind === "good";
+  test.good = ok ? test.good + dt : 0; test.bad = ok ? 0 : test.bad + dt;
+  if (!test.started) {
+    test.started = test.good >= 1;
+    if (test.started) { beep(980, 0.16); say("Timer started. You got this!"); setPill("Timing"); }
+    return;
+  }
+  test.hold = Math.min(target, test.hold + dt);
+  if (test.good >= 1) test.inBreak = false;
+  if (!test.inBreak && test.bad >= 1) {
+    test.inBreak = true; test.breaks++; navigator.vibrate?.(300); beep(420, 0.22);
+    if (test.breaks < maxBreaks) say(`Break ${test.breaks} of ${maxBreaks}. ${result.text}`);
+  }
+  if (test.breaks >= maxBreaks) finish("max_breaks");
+  else if (test.hold >= target) finish("target_reached");
+}
+
+function loop(now) {
+  const dt = last ? Math.min(0.2, (now - last) / 1000) : 0; last = now;
+  if (demo || video.readyState >= 2) {
+    let p = null;
+    if (demo) p = demoPoints(clock += dt);
+    else {
+      if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight; smooth = null;
+        $("stage").style.aspectRatio = `${canvas.width}/${canvas.height}`;
+      }
+      const lm = model.detectForVideo(video, now).landmarks[0];
+      if (lm) p = pick(lm);
+    }
+    if (!p || p.slice(0, 4).some(q => q.v < 0.5)) {
+      draw(p, COLORS.out); show("Show your whole side, head to heels", COLORS.out);
+      $("hudPos").textContent = "Status: Out of view"; $("hudAngle").textContent = "Angle: –";
+      $("hudArm").textContent = "Arm: –"; $("hudHip").textContent = "Hips: –";
+      test.good = test.bad = 0;
+    } else {
+      const result = check(p); draw(p, COLORS[result.kind]); show(result.text, COLORS[result.kind]);
+      if (result.kind !== "good") say(result.text); step(result, dt);
+    }
+    $("time").textContent = fmtTime(test.hold);
+    updateGoalDisplay();
+  }
+  if (!test.done) raf = requestAnimationFrame(loop);
+}
+
+async function listCameras() {
+  try {
+    const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    if (!devices.length) return;
+    $("camSelect").innerHTML = devices.map((d, i) => `<option value="${d.deviceId}">${d.label || `Camera ${i + 1}`}</option>`).join("");
+    if (deviceId) $("camSelect").value = deviceId;
+  } catch {}
+}
+
+async function openCamera() {
+  stream?.getTracks().forEach(t => t.stop());
+  const videoCfg = deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } } : { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } };
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: videoCfg });
+  video.srcObject = stream; applyTransform(); await video.play(); await listCameras();
+}
+
+async function start(isDemo) {
+  stopAlarm(); demo = isDemo; $("start").disabled = $("demo").disabled = true; setPill(isDemo ? "Demo" : "Loading…");
+  try {
+    if (!demo) {
+      show("Loading camera & AI pose coach…", "#e2e8f0");
+      if (!model) {
+        const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm");
+        model = await PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task" }, runningMode: "VIDEO", numPoses: 1 });
+      }
+      await openCamera(); setPill("Calibrating");
+    } else {
+      canvas.width = 640; canvas.height = 480; $("stage").style.aspectRatio = "4/3"; applyTransform();
+    }
+  } catch {
+    show("Camera could not start. Please allow camera permission.", COLORS.out);
+    $("start").disabled = $("demo").disabled = false; setPill("Ready"); return;
+  }
+  clearInterval(restId); $("rest").textContent = ""; $("rest").classList.remove("active");
+  test = { hold: 0, good: 0, bad: 0, breaks: 0 }; updateGoalDisplay();
+  last = clock = 0; smooth = null; side = undefined; $("stop").disabled = false;
+  navigator.wakeLock?.request("screen").then(l => lock = l).catch(() => {});
+  say("Get into plank position"); raf = requestAnimationFrame(loop);
+}
+
+async function finish(reason) {
+  if (!test || test.done) return;
+  test.done = true; cancelAnimationFrame(raf); lock?.release().catch(() => {});
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  $("stop").disabled = true; $("start").disabled = $("demo").disabled = false; setPill("Ready");
+  if (!test.started) { show("Test not started — ready whenever you are!", "#e2e8f0"); return; }
+
+  const row = { hold_seconds: Math.round(test.hold), form_breaks: test.breaks, ended_reason: reason };
+  if (reason === "target_reached") {
+    startAlarm();
+    launchConfetti();
+    show(`🎉 Goal crushed! ${fmtShort(row.hold_seconds)} held strong!`, COLORS.good);
+    say(`Goal reached! Amazing job. ${row.hold_seconds} seconds`);
+  } else {
+    beep(660, 0.22);
+    show(`Great effort! ${fmtShort(row.hold_seconds)} (${reason === "max_breaks" ? "break limit reached" : "saved"})`, COLORS.fix);
+    say(`Great effort. ${row.hold_seconds} seconds`);
+  }
+
+  if (!demo) write("plank_attempts", JSON.stringify([...local(), { ...row, created_at: new Date().toISOString() }].slice(-100)));
+
+  let left = getRestDuration();
+  $("rest").classList.add("active");
+  $("rest").textContent = `Recovery rest: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  restId = setInterval(() => {
+    left--;
+    $("rest").textContent = left > 0 ? `Recovery rest: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "Rest complete! Ready ✨";
+    if (left <= 0) { clearInterval(restId); beep(880, 0.15); say("Rest complete. Ready for the next round!"); }
+  }, 1000);
+
+  if (!demo) try { await api("POST", row); } catch {}
+  history();
+}
+
+// Difficulty preset buttons
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    if (btn.dataset.target) $("targetInput").value = btn.dataset.target;
+    if (btn.dataset.breaks) $("maxBreaksInput").value = btn.dataset.breaks;
+    updateGoalDisplay();
+    $("metrics").textContent = `Body angle: – · Arm tilt: – · Hips: – · Goal: ${fmtShort(getTarget())}`;
+  };
+});
+
+// Mark Custom when inputs edited manually
+const setCustomPreset = () => {
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === "custom"));
+  updateGoalDisplay();
+};
+$("targetInput").oninput = setCustomPreset;
+$("maxBreaksInput").oninput = setCustomPreset;
+
+// Theme switcher
+$("themeSelect").onchange = e => {
+  document.body.setAttribute("data-theme", e.target.value);
+  write("plank_theme", e.target.value);
+  history();
+};
+const savedTheme = read("plank_theme") || "white";
+document.body.setAttribute("data-theme", savedTheme);
+$("themeSelect").value = savedTheme;
+
+// Grid & Zen toggles
+$("gridBtn").onclick = () => { showGrid = !showGrid; $("gridBtn").classList.toggle("active", showGrid); if (!test) draw(null, COLORS.good); };
+$("zenBtn").onclick = () => {
+  if (!document.fullscreenElement) $("stage").requestFullscreen?.().catch(() => {});
+  else document.exitFullscreen?.().catch(() => {});
+};
+
+$("start").onclick = () => { window.speechSynthesis?.speak(new SpeechSynthesisUtterance("")); start(false); };
+$("demo").onclick = () => { window.speechSynthesis?.speak(new SpeechSynthesisUtterance("")); start(true); };
+$("stop").onclick = () => finish("manual");
+$("stopAlarm").onclick = stopAlarm;
+$("testAlarm").onclick = () => alarmInterval ? stopAlarm() : startAlarm();
+$("flipBtn").onclick = async () => { deviceId = ""; facing = facing === "user" ? "environment" : "user"; applyTransform(); smooth = null; if (stream) await openCamera().catch(() => show("Could not switch camera", COLORS.out)); };
+$("rotateBtn").onclick = () => { rotation = (rotation + 90) % 360; applyTransform(); };
+$("camSelect").onchange = async e => { deviceId = e.target.value; smooth = null; if (stream) await openCamera().catch(() => show("Could not switch camera", COLORS.out)); };
+$("export").onclick = () => {
+  if (!lastRows.length) return show("No history to export yet. Complete a test first!", COLORS.fix);
+  const csv = ["date,hold_seconds,form_breaks,ended_reason", ...lastRows.map(r => `${r.created_at},${r.hold_seconds},${r.form_breaks},${r.ended_reason || ""}`)].join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "plank-history.csv"; a.click();
+};
+$("clear").onclick = async () => {
+  if (!confirm("Delete all your attempts?")) return;
+  write("plank_attempts", "[]");
+  try { await api("DELETE"); } catch {}
+  history();
+};
+
+$("auth")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  try { await api("POST", Object.fromEntries(new FormData(e.target)), "/api/" + e.submitter.value); location.reload(); }
+  catch (err) { $("authError").textContent = err.message; }
+});
+$("logout")?.addEventListener("click", async () => { await api("POST", {}, "/api/logout"); location.reload(); });
+
+async function showUser() {
+  try {
+    const { user } = await api("GET", undefined, "/api/me");
+    if (!user) return;
+    $("userName").textContent = user;
+    $("userBox").hidden = false;
+    $("authBox").hidden = true;
+  } catch {}
+}
+
+updateGoalDisplay(); applyTransform(); history(); showUser();
+</script>
+</body>
+</html>
