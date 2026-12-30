@@ -588,6 +588,12 @@
   .tabs button { background:none; border:0; color:var(--muted); font:700 .8rem "Plus Jakarta Sans",system-ui,sans-serif; min-height:48px; cursor:pointer; }
   .tabs button span { display:block; font-size:1.25rem; }
   .tabs button[aria-current="page"] { color:var(--accent); }
+  /* Phone turned sideways: give the camera the full screen */
+  @media (orientation: landscape) and (max-height: 600px) {
+    body[data-view="camera"] main { max-width:none; }
+    body[data-view="camera"] header { display:none; }
+    body[data-view="camera"] #stage { aspect-ratio:auto !important; height:calc(100vh - 100px); height:calc(100dvh - 100px); max-height:none; }
+  }
 </style>
 </head>
 <body data-theme="xift" data-view="connect">
@@ -1260,6 +1266,17 @@ document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(t => t.toggleAttribute("aria-current", false));
   document.querySelector(`.tabs [data-go="${b.dataset.go}"]`).setAttribute("aria-current", "page");
   window.scrollTo(0, 0);
+});
+
+// Turn the camera with the phone
+let turnTimer;
+window.matchMedia("(orientation: portrait)").addEventListener("change", () => {
+  clearTimeout(turnTimer);
+  turnTimer = setTimeout(async () => {
+    rotation = 0; smooth = null; applyTransform();
+    if (stream) await openCamera().catch(() => show("Could not restart the camera", COLORS.out));
+    $("stage").scrollIntoView({ block: "start" });
+  }, 400);
 });
 
 // Theme switcher
