@@ -1055,7 +1055,25 @@ function pick(lm) {
   return smooth;
 }
 
-function check([s, e, h, a]) {
+// The plank maths needs "down" to mean real-world down. The camera picture follows the
+// screen, so it is sideways when the phone is turned but the screen is not (auto-rotate off).
+let phoneSideways = null;
+window.addEventListener("devicemotion", ev => {
+  const g = ev.accelerationIncludingGravity;
+  // Ignore readings while the phone lies nearly flat
+  if (g && Math.max(Math.abs(g.x), Math.abs(g.y)) > 4) phoneSideways = Math.abs(g.x) > Math.abs(g.y);
+});
+
+function upright(points) {
+  const screenSideways = window.matchMedia("(orientation: landscape)").matches;
+  if (demo || phoneSideways === null || phoneSideways === screenSideways) return points;
+  // In a plank the elbow is below the shoulder, which tells us which way to turn
+  const turn = points[1].x < points[0].x ? 1 : -1;
+  return points.map(p => ({ x: turn * p.y, y: -turn * p.x, v: p.v }));
+}
+
+function check(points) {
+  const [s, e, h, a] = upright(points);
   const cfg = STRICTNESS[$("strictnessSelect").value] || STRICTNESS.standard;
   const u = [s.x - h.x, s.y - h.y], v = [a.x - h.x, a.y - h.y];
   const deg = r => r * 180 / Math.PI;
@@ -1183,6 +1201,8 @@ async function openCamera() {
 }
 
 async function start(isDemo) {
+  // iPhone asks permission before sharing the motion sensor
+  window.DeviceMotionEvent?.requestPermission?.().catch(() => {});
   stopAlarm(); demo = isDemo; $("start").disabled = $("demo").disabled = true; setPill(isDemo ? "Demo" : "Loading…");
   try {
     if (!demo) {
